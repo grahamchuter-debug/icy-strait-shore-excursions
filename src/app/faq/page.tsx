@@ -1,67 +1,64 @@
 import type { Metadata } from "next";
-import { Hero } from "@/components/content/Hero";
-import { FAQSection, InternalLinks } from "@/components/content/ContentBlocks";
-import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
-import { JsonLd } from "@/components/seo/JsonLd";
-import { ExcursionCTA } from "@/components/conversion/ConversionBlocks";
-import { siteFaqs } from "@/lib/content/editorial";
-import { breadcrumbJsonLd, faqJsonLd, webPageJsonLd } from "@/lib/seo";
+import Link from "next/link";
+import { Breadcrumbs } from "@/components/UI";
+import { SchemaMarkup } from "@/components/SchemaMarkup";
+import { FAQ_ITEMS } from "@/data/faq";
+import { SITE } from "@/data/site";
+import { breadcrumbSchema, breadcrumbUrls, faqSchema, webPageSchema } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Icy Strait Point Shore Excursions FAQ | Cruise Passenger Answers",
+export const metadata: Metadata = pageMeta({
+  title: "Icy Strait Point Shore Excursion FAQ",
   description:
-    "Frequently asked questions about Icy Strait Point shore excursions, booking, whale watching, ZipRider, return-to-ship guarantees, and port day planning.",
-  alternates: { canonical: "/faq" },
-};
+    "FAQ for Icy Strait Point and Hoonah cruise passengers — docks vs tender, gondolas, whales, bears, Huna Totem ownership, and how to enquire.",
+  path: "/faq/",
+});
 
 export default function FAQPage() {
-  const breadcrumbs = [
-    { name: "Home", href: "/" },
-    { name: "FAQ" },
-  ];
-
   return (
     <>
-      <JsonLd
+      <SchemaMarkup
         data={[
-          webPageJsonLd({
-            title: metadata.title as string,
-            description: metadata.description as string,
-            path: "/faq",
+          webPageSchema({
+            name: "Icy Strait Point Shore Excursion FAQ",
+            description: "FAQ for cruise passengers visiting Icy Strait Point near Hoonah.",
+            path: "/faq/",
           }),
-          breadcrumbJsonLd(breadcrumbs),
-          faqJsonLd(siteFaqs),
+          breadcrumbSchema(breadcrumbUrls([{ name: "FAQ", href: "/faq/" }])),
+          faqSchema([...FAQ_ITEMS]),
         ]}
       />
-      <Breadcrumbs items={breadcrumbs} />
-      <Hero
-        headline="Icy Strait Point Shore Excursions — FAQ"
-        subheadline="Answers to the questions cruise passengers ask most before booking excursions at Icy Strait Point."
-        imageAlt="Cruise passengers reading excursion information at Icy Strait Point"
-        cta={{ href: "/book", label: "Enquire / Book" }}
-        secondaryCta={{ href: "/cruise-planner", label: "Cruise Planner" }}
-      />
-      <FAQSection faqs={siteFaqs} title="Common Questions" />
-      <InternalLinks
-        links={[
-          {
-            href: "/best-icy-strait-shore-excursions",
-            title: "Best Excursions",
-            description: "Ranked recommendations.",
-          },
-          {
-            href: "/icy-strait-cruise-port-guide",
-            title: "Port Guide",
-            description: "Complete port reference.",
-          },
-          {
-            href: "/excursions/whale-watching",
-            title: "Whale Watching",
-            description: "Most popular excursion.",
-          },
-        ]}
-      />
-      <ExcursionCTA />
+      <section className="bg-forest-900 text-mist-100 py-12 lg:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 className="font-serif text-3xl lg:text-4xl mb-4">Icy Strait Point FAQ</h1>
+          <p className="text-mist-200 max-w-2xl">Common questions from cruise passengers planning this call.</p>
+        </div>
+      </section>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <Breadcrumbs items={[{ name: "FAQ", href: "/faq/" }]} />
+        <div className="space-y-4">
+          {FAQ_ITEMS.map((item) => (
+            <details key={item.question} className="group bg-white border border-mist-300 rounded-xl p-5">
+              <summary className="font-semibold text-forest-900 cursor-pointer list-none flex justify-between gap-4">
+                {item.question}
+                <span className="text-glacier-400 group-open:rotate-45 transition-transform">+</span>
+              </summary>
+              <p className="mt-3 text-sm text-forest-700 leading-relaxed">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+        <div className="mt-10 flex flex-wrap gap-4">
+          <Link href="/excursions/" className="px-5 py-2.5 rounded-md bg-forest-800 text-mist-100 text-sm font-semibold">
+            Explore Excursions
+          </Link>
+          <a
+            href={`mailto:${SITE.email}`}
+            className="px-5 py-2.5 rounded-md border-2 border-forest-800 text-sm font-semibold"
+          >
+            Enquire
+          </a>
+        </div>
+      </div>
     </>
   );
 }

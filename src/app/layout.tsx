@@ -1,49 +1,50 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
-import { JsonLd } from "@/components/seo/JsonLd";
-import { organizationJsonLd } from "@/lib/seo";
-import { SITE } from "@/lib/site";
+import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { Header, Footer } from "@/components/Header";
+import { SchemaMarkup } from "@/components/SchemaMarkup";
+import { organizationSchema, websiteSchema } from "@/lib/schema";
+import { SITE } from "@/data/site";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const sourceSans = Source_Sans_3({
+  variable: "--font-source-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name} | Icy Strait Point Shore Excursions for Cruise Passengers`,
+    default: "Icy Strait Point Shore Excursions | Hoonah, Alaska",
     template: `%s | ${SITE.name}`,
   },
-  description: SITE.tagline,
+  description: SITE.description,
   openGraph: {
     type: "website",
     locale: "en_US",
+    url: `${SITE.url}/`,
     siteName: SITE.name,
+    title: "Icy Strait Point Shore Excursions for Cruise Passengers",
+    description: SITE.description,
   },
+  robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full`}>
-      <body className="flex min-h-full flex-col antialiased">
-        <JsonLd data={organizationJsonLd()} />
+    <html lang="en" className={`${fraunces.variable} ${sourceSans.variable} h-full`}>
+      <head>
+        <SchemaMarkup data={[organizationSchema(), websiteSchema()]} />
+      </head>
+      <body className="min-h-full flex flex-col antialiased">
         <Header />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-          {children}
-        </main>
+        <main className="flex-1">{children}</main>
         <Footer />
       </body>
     </html>

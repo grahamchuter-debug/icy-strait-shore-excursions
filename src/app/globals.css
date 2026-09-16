@@ -1,23 +1,51 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+@theme inline {
+  --color-forest-950: #0a1f24;
+  --color-forest-900: #12363f;
+  --color-forest-800: #1d5460;
+  --color-forest-700: #2a6b78;
+  --color-glacier-400: #6eb8c9;
+  --color-glacier-300: #9bd0dc;
+  --color-glacier-200: #c5e4ec;
+  --color-glacier-100: #e7f4f7;
+  --color-timber-800: #3d4f46;
+  --color-timber-700: #4a6358;
+  --color-timber-600: #5f7d6e;
+  --color-timber-500: #7a9788;
+  --color-mist-100: #eef5f6;
+  --color-mist-200: #e2ebed;
+  --color-mist-300: #c8d7db;
+  --font-serif: var(--font-fraunces);
+  --font-sans: var(--font-source-sans);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--color-mist-100);
+  color: var(--color-forest-950);
+  font-family: var(--font-source-sans), system-ui, sans-serif;
 }
 
-a {
-  transition: color 0.15s ease;
+h1, h2, h3, h4 {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+@keyframes mist-drift {
+  0%, 100% { opacity: 0.35; transform: translateX(0); }
+  50% { opacity: 0.65; transform: translateX(8px); }
+}
+
+.mist-overlay {
+  animation: mist-drift 14s ease-in-out infinite;
+}
+
+.brand-panel {
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 30%, rgba(110, 184, 201, 0.35), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 80% 70%, rgba(18, 54, 63, 0.55), transparent 50%),
+    linear-gradient(145deg, #0a1f24 0%, #1d5460 45%, #2a6b78 100%);
 }

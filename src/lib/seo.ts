@@ -1,67 +1,30 @@
-import { SITE } from "@/lib/site";
-import type { BreadcrumbItem, FAQ } from "@/lib/types";
+import type { Metadata } from "next";
+import { SITE } from "@/data/site";
 
-export function absoluteUrl(path: string): string {
-  return `${SITE.url}${path}`;
+export function canonicalUrl(path: string): string {
+  if (!path || path === "/") return `${SITE.url}/`;
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  const withSlash = normalized.endsWith("/") ? normalized : `${normalized}/`;
+  return `${SITE.url}${withSlash}`;
 }
 
-export function breadcrumbJsonLd(items: BreadcrumbItem[]) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      ...(item.href ? { item: absoluteUrl(item.href) } : {}),
-    })),
-  };
-}
-
-export function faqJsonLd(faqs: FAQ[]) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.answer,
-      },
-    })),
-  };
-}
-
-export function webPageJsonLd({
-  title,
-  description,
-  path,
-}: {
+export function pageMeta(opts: {
   title: string;
   description: string;
   path: string;
-}) {
+}): Metadata {
+  const canonical = canonicalUrl(opts.path);
   return {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: title,
-    description,
-    url: absoluteUrl(path),
-    isPartOf: {
-      "@type": "WebSite",
-      name: SITE.name,
-      url: SITE.url,
+    title: opts.title,
+    description: opts.description,
+    alternates: { canonical },
+    openGraph: {
+      title: opts.title,
+      description: opts.description,
+      url: canonical,
+      siteName: SITE.name,
+      type: "website",
+      locale: "en_US",
     },
-  };
-}
-
-export function organizationJsonLd() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: SITE.name,
-    url: SITE.url,
-    description: SITE.tagline,
   };
 }
